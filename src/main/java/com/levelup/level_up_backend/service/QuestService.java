@@ -8,7 +8,9 @@ import com.levelup.level_up_backend.repository.QuestRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor // generate constructor for all final fields
@@ -44,6 +46,25 @@ public class QuestService {
         }
         else{
             throw new InvalidQuestStatusException("Quest could not be completed as it's current status:"+quest.getStatus());
+        }
+    }
+    public Quest cancelQuest(Long questId){
+        Quest quest = questRepository.findById(questId).orElseThrow(()-> new ResourceNotFoundException("Quest not found with ID:"+questId));
+        if(quest.getStatus()==QuestStatus.ACCEPTED){
+            quest.setStatus(QuestStatus.CANCELLED);
+            return questRepository.save(quest);
+        }
+        else{
+            throw new InvalidQuestStatusException("Quest could not be cancelled as it's current status:"+quest.getStatus());
+        }
+    }
+    public void markOverdueQuestsAsMissed(){
+        List<Quest> quest = questRepository.findByStatus(QuestStatus.ACCEPTED);
+        for(int i=0;i<quest.size();i++){
+            if(quest.get(i).getDueDate()!=null  && quest.get(i).getDueDate().isBefore(LocalDate.now())){
+                quest.get(i).setStatus(QuestStatus.MISSED);
+                questRepository.save(quest.get(i));
+            }
         }
     }
 }
