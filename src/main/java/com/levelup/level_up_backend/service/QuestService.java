@@ -8,6 +8,8 @@ import com.levelup.level_up_backend.repository.QuestRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+
 @Service
 @RequiredArgsConstructor // generate constructor for all final fields
 public class QuestService {
@@ -22,6 +24,26 @@ public class QuestService {
         else{
             throw new InvalidQuestStatusException("Quest cannot be accepted because its current status is: " + quest.getStatus());
         }
-
+    }
+    public Quest rejectQuest(Long questId){
+        Quest quest = questRepository.findById(questId).orElseThrow(()-> new ResourceNotFoundException("Quest not found with ID:"+questId));
+        if(quest.getStatus() == QuestStatus.SUGGESTED){
+            quest.setStatus(QuestStatus.REJECTED);
+            return questRepository.save(quest);
+        }
+        else{
+            throw new InvalidQuestStatusException("Quest cannot be rejected because its current status is: " + quest.getStatus());
+        }
+    }
+    public Quest completeQuest(Long questId){
+        Quest quest = questRepository.findById(questId).orElseThrow(()-> new ResourceNotFoundException("Quest not found with ID:"+questId));
+        if(quest.getStatus() == QuestStatus.ACCEPTED){
+            quest.setStatus(QuestStatus.COMPLETED);
+            quest.setCompletedAt(LocalDateTime.now());
+            return questRepository.save(quest);
+        }
+        else{
+            throw new InvalidQuestStatusException("Quest could not be completed as it's current status:"+quest.getStatus());
+        }
     }
 }
