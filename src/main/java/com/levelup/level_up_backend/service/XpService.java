@@ -33,4 +33,25 @@ public class XpService {
       quest.setXpAwarded(true);
       questRepository.save(quest);
   }
+    @Transactional
+    public void deductXp(Long questId) {
+        Quest quest = questRepository.findById(questId).orElseThrow(()->new ResourceNotFoundException("Quest with this ID:"+questId+" not found"));
+        if(quest.getStatus()!=QuestStatus.MISSED && quest.getStatus()!=QuestStatus.CANCELLED){
+            throw new InvalidQuestStatusException("Quest must be MISSED or CANCELLED to apply a penalty. Current status: "
+                    + quest.getStatus());
+        }
+        if(quest.isXpPenaltyApplied()){
+            throw new InvalidQuestStatusException("Quest penalty has already been applied");
+        }
+        Player player = quest.getGoal().getPlayer();
+        Long updatedXp = Math.max(
+                0L,
+                player.getTotalXp() - quest.getXpPenalty()
+        );
+        player.setTotalXp(updatedXp);
+        playerRepository.save(player);
+        quest.setXpPenaltyApplied(true);
+        questRepository.save(quest);
+    }
+
 }
