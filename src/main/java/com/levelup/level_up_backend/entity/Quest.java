@@ -2,6 +2,8 @@ package com.levelup.level_up_backend.entity;
 import com.levelup.level_up_backend.enums.Difficulty;
 import com.levelup.level_up_backend.enums.QuestStatus;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.FutureOrPresent;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -25,6 +27,9 @@ public class Quest {
     private Integer xpPenalty;
     @Enumerated(EnumType.STRING)
     private QuestStatus status;
+    @NotNull
+    @Column(nullable = false)
+    @FutureOrPresent
     private LocalDate dueDate;
     private LocalDateTime completedAt;
     @ManyToOne

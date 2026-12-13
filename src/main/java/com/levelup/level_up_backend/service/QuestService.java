@@ -59,12 +59,10 @@ public class QuestService {
         }
     }
     public void markOverdueQuestsAsMissed(){
-        List<Quest> quest = questRepository.findByStatus(QuestStatus.ACCEPTED);
+        List<Quest> quest = questRepository.findByStatusAndDueDateBefore(QuestStatus.ACCEPTED,LocalDate.now());
         for(int i=0;i<quest.size();i++){
-            if(quest.get(i).getDueDate()!=null  && quest.get(i).getDueDate().isBefore(LocalDate.now())){
-                quest.get(i).setStatus(QuestStatus.MISSED);
-                questRepository.save(quest.get(i));
-            }
+            quest.get(i).setStatus(QuestStatus.MISSED);
+            questRepository.save(quest.get(i));
         }
     }
 }
