@@ -1,5 +1,5 @@
 package com.levelup.level_up_backend.service;
-
+import com.levelup.level_up_backend.enums.HunterRank;
 import com.levelup.level_up_backend.entity.Player;
 import com.levelup.level_up_backend.entity.Quest;
 import com.levelup.level_up_backend.enums.QuestStatus;
@@ -29,9 +29,13 @@ public class XpService {
       Player player = quest.getGoal().getPlayer();
       Long updatedXp = quest.getXpReward()+player.getTotalXp();
       player.setTotalXp(updatedXp);
+
+      updatePlayerProgress(player);
       playerRepository.save(player);
+
       quest.setXpAwarded(true);
       questRepository.save(quest);
+
   }
     @Transactional
     public void deductXp(Long questId) {
@@ -49,9 +53,48 @@ public class XpService {
                 player.getTotalXp() - quest.getXpPenalty()
         );
         player.setTotalXp(updatedXp);
+
+        updatePlayerProgress(player);
         playerRepository.save(player);
+
         quest.setXpPenaltyApplied(true);
         questRepository.save(quest);
+
+    }
+    private void updateHunterRank(Player player) {
+        int level = player.getCurrentLevel();
+        if (level >= 1 && level <= 10) {
+            player.setHunterRank(HunterRank.F);
+        } else if (level>=11 && level<=20) {
+            player.setHunterRank(HunterRank.E);
+        }
+        else if(level>=21 && level<=30){
+            player.setHunterRank(HunterRank.D);
+        }
+        else if(level>=31 && level<=40){
+            player.setHunterRank(HunterRank.C);
+        }
+        else if(level>=41 && level<=60){
+            player.setHunterRank(HunterRank.B);
+        }
+        else if(level>=61 && level<=100){
+            player.setHunterRank(HunterRank.A);
+        }
+        else if(level>=101 && level<=200){
+            player.setHunterRank(HunterRank.S);
+        }
+
+    }
+    private void updatePlayerProgress(Player player) {
+        long xp=player.getTotalXp();
+        int level=1;
+        long requiredXp = 100L * level + 25L * level * level;
+        while(xp>=requiredXp){
+            level++;
+            requiredXp = 100L * level + 25L * level * level;
+        }
+        player.setCurrentLevel(level);
+        updateHunterRank(player);
     }
 
 }
