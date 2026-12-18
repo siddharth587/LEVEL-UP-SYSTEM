@@ -22,7 +22,7 @@ public class XPTransaction {
     private String reason;
     private LocalDateTime createdAt;
     @ManyToOne
-    @JoinColumn(name = "player_id")
+    @JoinColumn(name = "player_id",nullable = false)
     private Player player;
     @ManyToOne
     @JoinColumn(name = "quest_id")
