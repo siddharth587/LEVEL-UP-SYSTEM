@@ -7,6 +7,7 @@ import com.levelup.level_up_backend.exception.InvalidQuestStatusException;
 import com.levelup.level_up_backend.exception.ResourceNotFoundException;
 import com.levelup.level_up_backend.repository.PlayerRepository;
 import com.levelup.level_up_backend.repository.QuestRepository;
+import com.levelup.level_up_backend.repository.XPTransactionRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service;
 public class XpService {
   private final QuestRepository questRepository;
   private final PlayerRepository playerRepository;
+  private final XPTransactionRepository xpTransactionRepository;
   @Transactional
   public void awardXp(Long questId){
       Quest quest = questRepository.findById(questId).orElseThrow(()->new ResourceNotFoundException("Quest with this ID:"+questId+" not found"));
