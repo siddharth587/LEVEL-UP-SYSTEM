@@ -27,6 +27,8 @@ public class Quest {
     private Integer xpPenalty;
     @Enumerated(EnumType.STRING)
     private QuestStatus status;
+    private boolean xpAwarded = false;
+    private boolean xpPenaltyApplied = false;
     @NotNull
     @Column(nullable = false)
     @FutureOrPresent
