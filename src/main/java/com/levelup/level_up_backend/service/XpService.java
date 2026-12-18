@@ -1,8 +1,10 @@
 package com.levelup.level_up_backend.service;
+import com.levelup.level_up_backend.entity.XPTransaction;
 import com.levelup.level_up_backend.enums.HunterRank;
 import com.levelup.level_up_backend.entity.Player;
 import com.levelup.level_up_backend.entity.Quest;
 import com.levelup.level_up_backend.enums.QuestStatus;
+import com.levelup.level_up_backend.enums.TransactionType;
 import com.levelup.level_up_backend.exception.InvalidQuestStatusException;
 import com.levelup.level_up_backend.exception.ResourceNotFoundException;
 import com.levelup.level_up_backend.repository.PlayerRepository;
@@ -37,6 +39,13 @@ public class XpService {
 
       quest.setXpAwarded(true);
       questRepository.save(quest);
+      XPTransaction transaction = new XPTransaction();
+      transaction.setXpAmount(quest.getXpReward());
+      transaction.setTransactionType(TransactionType.REWARD);
+      transaction.setReason("Quest Completed");
+      transaction.setPlayer(player);
+      transaction.setQuest(quest);
+      xpTransactionRepository.save(transaction);
 
   }
     @Transactional
@@ -50,10 +59,13 @@ public class XpService {
             throw new InvalidQuestStatusException("Quest penalty has already been applied");
         }
         Player player = quest.getGoal().getPlayer();
+        Long oldXp = player.getTotalXp();
         Long updatedXp = Math.max(
                 0L,
                 player.getTotalXp() - quest.getXpPenalty()
         );
+
+        Long actualDeduction = oldXp - updatedXp;
         player.setTotalXp(updatedXp);
 
         updatePlayerProgress(player);
@@ -61,7 +73,15 @@ public class XpService {
 
         quest.setXpPenaltyApplied(true);
         questRepository.save(quest);
-
+        if (actualDeduction > 0) {
+            XPTransaction transaction = new XPTransaction();
+            transaction.setXpAmount(-actualDeduction.intValue());
+            transaction.setTransactionType(TransactionType.PENALTY);
+            transaction.setReason("Quest Penalty");
+            transaction.setPlayer(player);
+            transaction.setQuest(quest);
+            xpTransactionRepository.save(transaction);
+        }
     }
     private void updateHunterRank(Player player) {
         int level = player.getCurrentLevel();
