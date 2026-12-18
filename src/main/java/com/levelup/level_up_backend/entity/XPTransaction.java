@@ -21,7 +21,7 @@ public class XPTransaction {
     private TransactionType transactionType;
     private String reason;
     private LocalDateTime createdAt;
-    @ManyToOne
+    @ManyToOne(optional = false)
     @JoinColumn(name = "player_id",nullable = false)
     private Player player;
     @ManyToOne
