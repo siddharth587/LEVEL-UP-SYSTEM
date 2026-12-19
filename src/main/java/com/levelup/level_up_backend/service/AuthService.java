@@ -1,9 +1,13 @@
 package com.levelup.level_up_backend.service;
 
+import com.levelup.level_up_backend.dto.LoginRequest;
+import com.levelup.level_up_backend.dto.LoginResponse;
 import com.levelup.level_up_backend.dto.RegisterRequest;
 import com.levelup.level_up_backend.dto.RegisterResponse;
 import com.levelup.level_up_backend.entity.Player;
 import com.levelup.level_up_backend.exception.EmailAlreadyExistsException;
+import com.levelup.level_up_backend.exception.InvalidCredentialsException;
+import com.levelup.level_up_backend.exception.ResourceNotFoundException;
 import com.levelup.level_up_backend.repository.PlayerRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -32,5 +36,11 @@ public class AuthService {
                 savedPlayer.getHunterRank()
         );
         return response;
+    }
+    public LoginResponse login(LoginRequest request){
+        Player player = playerRepository.findByEmail(request.getEmail()).orElseThrow(()->new ResourceNotFoundException("Email not found"));
+        if(!passwordEncoder.matches(request.getPassword(),player.getPassword())){
+            throw new InvalidCredentialsException("Invalid Password");
+        }
     }
 }
