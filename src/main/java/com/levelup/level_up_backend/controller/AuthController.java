@@ -1,5 +1,7 @@
 package com.levelup.level_up_backend.controller;
 
+import com.levelup.level_up_backend.dto.LoginRequest;
+import com.levelup.level_up_backend.dto.LoginResponse;
 import com.levelup.level_up_backend.dto.RegisterRequest;
 import com.levelup.level_up_backend.dto.RegisterResponse;
 import com.levelup.level_up_backend.service.AuthService;
@@ -20,5 +22,11 @@ public class AuthController {
     @ResponseStatus(HttpStatus.CREATED)
     public RegisterResponse register(@RequestBody RegisterRequest request){
         return authService.register(request);
+    }
+
+    @PostMapping("/login")
+    @ResponseStatus(HttpStatus.OK)
+    public LoginResponse login(@RequestBody LoginRequest request){
+        return authService.login(request);
     }
 }
