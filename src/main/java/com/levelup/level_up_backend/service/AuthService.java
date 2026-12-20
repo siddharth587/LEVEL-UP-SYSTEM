@@ -18,10 +18,11 @@ import org.springframework.stereotype.Service;
 public class AuthService {
     private final PlayerRepository playerRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
     public RegisterResponse register(RegisterRequest request) {
         if (playerRepository.findByEmail(request.getEmail()).isPresent()) {
-            throw new EmailAlreadyExistsException("Email already registered");
+            throw new EmailAlreadyExistsException("Invalid Email");
         }
         Player player = new Player();
         player.setUsername(request.getUsername());
@@ -42,5 +43,14 @@ public class AuthService {
         if(!passwordEncoder.matches(request.getPassword(),player.getPassword())){
             throw new InvalidCredentialsException("Invalid Password");
         }
+        String token = jwtService.generateToken(player.getPlayerId());
+        LoginResponse response = new LoginResponse(
+                 token,
+                player.getPlayerId(),
+                player.getUsername(),
+                player.getCurrentLevel(),
+                player.getHunterRank()
+        );
+        return response;
     }
 }
