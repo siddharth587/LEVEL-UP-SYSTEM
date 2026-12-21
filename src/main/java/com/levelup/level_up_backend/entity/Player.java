@@ -5,6 +5,8 @@ import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 
 import java.time.LocalDateTime;
 
@@ -22,6 +24,7 @@ public class Player {
     private String password;
     private Long totalXp=0L;
     private Integer currentLevel=1;
+    @Enumerated(EnumType.STRING)
     private HunterRank hunterRank = HunterRank.F;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
