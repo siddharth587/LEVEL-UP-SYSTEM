@@ -7,7 +7,6 @@ import com.levelup.level_up_backend.dto.RegisterResponse;
 import com.levelup.level_up_backend.entity.Player;
 import com.levelup.level_up_backend.exception.EmailAlreadyExistsException;
 import com.levelup.level_up_backend.exception.InvalidCredentialsException;
-import com.levelup.level_up_backend.exception.ResourceNotFoundException;
 import com.levelup.level_up_backend.repository.PlayerRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -39,9 +38,9 @@ public class AuthService {
         return response;
     }
     public LoginResponse login(LoginRequest request){
-        Player player = playerRepository.findByEmail(request.getEmail()).orElseThrow(()->new ResourceNotFoundException("Email not found"));
+        Player player = playerRepository.findByEmail(request.getEmail()).orElseThrow(()->new InvalidCredentialsException("Invalid Email or Password"));
         if(!passwordEncoder.matches(request.getPassword(),player.getPassword())){
-            throw new InvalidCredentialsException("Invalid Password");
+            throw new InvalidCredentialsException("Invalid Email or Password");
         }
         String token = jwtService.generateToken(player.getPlayerId());
         LoginResponse response = new LoginResponse(

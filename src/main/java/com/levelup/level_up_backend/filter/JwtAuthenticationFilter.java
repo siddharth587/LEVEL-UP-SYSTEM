@@ -36,7 +36,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                 null,
                                 Collections.emptyList()
                         );
-                SecurityContextHolder.getContext().setAuthentication(authentication); //Request belongs to authenticated player
+                var context = SecurityContextHolder.createEmptyContext();
+                context.setAuthentication(authentication);
+                SecurityContextHolder.setContext(context); //Request belongs to authenticated player
             }
         }
         filterChain.doFilter(request, response);
