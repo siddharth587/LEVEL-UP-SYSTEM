@@ -5,6 +5,7 @@ import com.levelup.level_up_backend.dto.LoginResponse;
 import com.levelup.level_up_backend.dto.RegisterRequest;
 import com.levelup.level_up_backend.dto.RegisterResponse;
 import com.levelup.level_up_backend.service.AuthService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -18,9 +19,10 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 @RequiredArgsConstructor
 public class AuthController {
     private final AuthService authService;
+
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    public RegisterResponse register(@RequestBody RegisterRequest request){
+    public RegisterResponse register(@Valid @RequestBody RegisterRequest request){
         return authService.register(request);
     }
 

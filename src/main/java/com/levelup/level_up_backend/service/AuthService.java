@@ -21,7 +21,7 @@ public class AuthService {
 
     public RegisterResponse register(RegisterRequest request) {
         if (playerRepository.findByEmail(request.getEmail()).isPresent()) {
-            throw new EmailAlreadyExistsException("Invalid Email");
+            throw new EmailAlreadyExistsException("Email is already registered");
         }
         Player player = new Player();
         player.setUsername(request.getUsername());
