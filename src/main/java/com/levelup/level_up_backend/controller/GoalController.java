@@ -1,0 +1,22 @@
+package com.levelup.level_up_backend.controller;
+
+import com.levelup.level_up_backend.dto.CreateGoalRequest;
+import com.levelup.level_up_backend.dto.GoalResponse;
+import com.levelup.level_up_backend.service.GoalService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/goals")
+@RequiredArgsConstructor
+public class GoalController {
+    private final GoalService goalService;
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public GoalResponse createGoal(@Valid @RequestBody CreateGoalRequest request){
+        return goalService.createGoal(request);
+    }
+}
