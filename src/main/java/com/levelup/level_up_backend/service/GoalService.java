@@ -11,6 +11,8 @@ import com.levelup.level_up_backend.repository.PlayerRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class GoalService {
@@ -40,6 +42,29 @@ public class GoalService {
         response.setCreatedAt(savedGoal.getCreatedAt());
         response.setUpdatedAt(savedGoal.getUpdatedAt());
         return response;
+    }
+    public List<GoalResponse> getAllGoals() {
+        Long playerId = currentPlayerService.getCurrentPlayerId();
+
+        List<Goal> goals = goalRepository.findAllByPlayer_PlayerId(playerId);
+
+        return goals.stream()
+                .map(goal -> {
+                    GoalResponse response = new GoalResponse();
+
+                    response.setGoalId(goal.getGoalId());
+                    response.setTitle(goal.getTitle());
+                    response.setDescription(goal.getDescription());
+                    response.setGoalCategory(goal.getGoalCategory());
+                    response.setDifficulty(goal.getDifficulty());
+                    response.setGoalStatus(goal.getStatus());
+                    response.setTargetDate(goal.getTargetDate());
+                    response.setCreatedAt(goal.getCreatedAt());
+                    response.setUpdatedAt(goal.getUpdatedAt());
+
+                    return response;
+                })
+                .toList();
     }
 }
 
