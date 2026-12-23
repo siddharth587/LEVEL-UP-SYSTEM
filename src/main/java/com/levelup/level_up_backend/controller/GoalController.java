@@ -6,8 +6,9 @@ import com.levelup.level_up_backend.service.GoalService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/goals")
@@ -18,5 +19,10 @@ public class GoalController {
     @ResponseStatus(HttpStatus.CREATED)
     public GoalResponse createGoal(@Valid @RequestBody CreateGoalRequest request){
         return goalService.createGoal(request);
+    }
+    @GetMapping
+    @ResponseStatus(HttpStatus.OK)
+    public List<GoalResponse> getGoals(){
+     return goalService.getAllGoals();
     }
 }

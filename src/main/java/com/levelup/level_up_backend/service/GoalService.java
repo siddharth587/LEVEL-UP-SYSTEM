@@ -31,40 +31,34 @@ public class GoalService {
         goal.setStatus(GoalStatus.ACTIVE);
         goal.setPlayer(player);
         Goal savedGoal = goalRepository.save(goal);
-        GoalResponse response = new GoalResponse();
-        response.setGoalId(savedGoal.getGoalId());
-        response.setTitle(savedGoal.getTitle());
-        response.setDescription(savedGoal.getDescription());
-        response.setGoalCategory(savedGoal.getGoalCategory());
-        response.setDifficulty(savedGoal.getDifficulty());
-        response.setGoalStatus(savedGoal.getStatus());
-        response.setTargetDate(savedGoal.getTargetDate());
-        response.setCreatedAt(savedGoal.getCreatedAt());
-        response.setUpdatedAt(savedGoal.getUpdatedAt());
-        return response;
+
+        return mapToResponse(savedGoal);
     }
+
+
     public List<GoalResponse> getAllGoals() {
         Long playerId = currentPlayerService.getCurrentPlayerId();
 
         List<Goal> goals = goalRepository.findAllByPlayer_PlayerId(playerId);
-
         return goals.stream()
-                .map(goal -> {
-                    GoalResponse response = new GoalResponse();
-
-                    response.setGoalId(goal.getGoalId());
-                    response.setTitle(goal.getTitle());
-                    response.setDescription(goal.getDescription());
-                    response.setGoalCategory(goal.getGoalCategory());
-                    response.setDifficulty(goal.getDifficulty());
-                    response.setGoalStatus(goal.getStatus());
-                    response.setTargetDate(goal.getTargetDate());
-                    response.setCreatedAt(goal.getCreatedAt());
-                    response.setUpdatedAt(goal.getUpdatedAt());
-
-                    return response;
-                })
+                .map(this::mapToResponse)
                 .toList();
+    }
+
+
+    private GoalResponse mapToResponse(Goal goal){
+        GoalResponse response = new GoalResponse();
+        response.setGoalId(goal.getGoalId());
+        response.setTitle(goal.getTitle());
+        response.setDescription(goal.getDescription());
+        response.setGoalCategory(goal.getGoalCategory());
+        response.setDifficulty(goal.getDifficulty());
+        response.setGoalStatus(goal.getStatus());
+        response.setTargetDate(goal.getTargetDate());
+        response.setCreatedAt(goal.getCreatedAt());
+        response.setUpdatedAt(goal.getUpdatedAt());
+
+        return response;
     }
 }
 
