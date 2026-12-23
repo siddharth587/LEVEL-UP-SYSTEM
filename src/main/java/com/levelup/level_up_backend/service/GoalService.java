@@ -60,5 +60,10 @@ public class GoalService {
 
         return response;
     }
+    public GoalResponse getGoalById(Long goalId) {
+      Long playerId = currentPlayerService.getCurrentPlayerId();
+      Goal goal = goalRepository.findByGoalIdAndPlayer_PlayerId(goalId,playerId).orElseThrow(()-> new ResourceNotFoundException("Goal not found"));
+      return mapToResponse(goal);
+    }
 }
 

@@ -25,4 +25,10 @@ public class GoalController {
     public List<GoalResponse> getGoals(){
      return goalService.getAllGoals();
     }
+
+    @GetMapping("/{goalId}")
+    @ResponseStatus(HttpStatus.OK)
+    public GoalResponse getGoalById(@PathVariable Long goalId){
+     return goalService.getGoalById(goalId);
+    }
 }
