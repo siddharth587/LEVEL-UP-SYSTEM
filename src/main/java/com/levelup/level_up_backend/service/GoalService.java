@@ -5,10 +5,15 @@ import com.levelup.level_up_backend.dto.GoalResponse;
 import com.levelup.level_up_backend.dto.UpdateGoalRequest;
 import com.levelup.level_up_backend.entity.Goal;
 import com.levelup.level_up_backend.entity.Player;
+import com.levelup.level_up_backend.entity.Quest;
+import com.levelup.level_up_backend.entity.XPTransaction;
 import com.levelup.level_up_backend.enums.GoalStatus;
 import com.levelup.level_up_backend.exception.ResourceNotFoundException;
 import com.levelup.level_up_backend.repository.GoalRepository;
 import com.levelup.level_up_backend.repository.PlayerRepository;
+import com.levelup.level_up_backend.repository.QuestRepository;
+import com.levelup.level_up_backend.repository.XPTransactionRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -20,6 +25,8 @@ public class GoalService {
     private final GoalRepository goalRepository;
     private final PlayerRepository playerRepository;
     private final CurrentPlayerService currentPlayerService;
+    private final QuestRepository questRepository;
+    private final XPTransactionRepository xpTransactionRepository;
     public GoalResponse createGoal(CreateGoalRequest request) {
         Long playerId = currentPlayerService.getCurrentPlayerId();
         Player player = playerRepository.findById(playerId).orElseThrow(()-> new ResourceNotFoundException("Player not found"));
@@ -77,5 +84,32 @@ public class GoalService {
         Goal updatedGoal = goalRepository.save(goal);
         return mapToResponse(updatedGoal);
     }
+
+    @Transactional
+    public void deleteGoal(Long goalId) {
+
+        Long playerId = currentPlayerService.getCurrentPlayerId();
+
+        Goal goal = goalRepository.findByGoalIdAndPlayer_PlayerId(goalId,playerId).orElseThrow(()->new ResourceNotFoundException("Goal not found"));
+
+        List<Quest> quests = questRepository.findAllByGoal_GoalId(goalId);
+
+        List<Long> questIds = quests.stream()
+                .map(Quest::getQuestId)
+                .toList();
+        if (!questIds.isEmpty()) {
+
+            List<XPTransaction> transactions =
+                    xpTransactionRepository.findAllByQuest_QuestIdIn(questIds);
+            for (XPTransaction transaction : transactions) {
+                transaction.setQuest(null);
+            }
+
+            xpTransactionRepository.saveAll(transactions);
+            questRepository.deleteAll(quests);
+        }
+        goalRepository.delete(goal);
+    }
+
 }
 

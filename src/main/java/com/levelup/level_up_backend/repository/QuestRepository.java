@@ -10,4 +10,5 @@ import java.util.List;
 public interface QuestRepository extends JpaRepository<Quest,Long> {
     List<Quest> findByStatus(QuestStatus status);
     List<Quest> findByStatusAndDueDateBefore(QuestStatus status , LocalDate dueDate);
+    List<Quest> findAllByGoal_GoalId(Long goalId);
 }

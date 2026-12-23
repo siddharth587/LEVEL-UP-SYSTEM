@@ -37,4 +37,9 @@ public class GoalController {
     public GoalResponse updateGoalById(@PathVariable Long goalId, @Valid @RequestBody UpdateGoalRequest request){
        return goalService.updateGoal(goalId,request);
     }
+    @DeleteMapping("/{goalId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteGoal(@PathVariable Long goalId) {
+        goalService.deleteGoal(goalId);
+    }
 }
