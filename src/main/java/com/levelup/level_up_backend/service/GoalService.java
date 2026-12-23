@@ -2,6 +2,7 @@ package com.levelup.level_up_backend.service;
 
 import com.levelup.level_up_backend.dto.CreateGoalRequest;
 import com.levelup.level_up_backend.dto.GoalResponse;
+import com.levelup.level_up_backend.dto.UpdateGoalRequest;
 import com.levelup.level_up_backend.entity.Goal;
 import com.levelup.level_up_backend.entity.Player;
 import com.levelup.level_up_backend.enums.GoalStatus;
@@ -64,6 +65,17 @@ public class GoalService {
       Long playerId = currentPlayerService.getCurrentPlayerId();
       Goal goal = goalRepository.findByGoalIdAndPlayer_PlayerId(goalId,playerId).orElseThrow(()-> new ResourceNotFoundException("Goal not found"));
       return mapToResponse(goal);
+    }
+    public GoalResponse updateGoal(Long goalId, UpdateGoalRequest request){
+        Long playerID = currentPlayerService.getCurrentPlayerId();
+        Goal goal = goalRepository.findByGoalIdAndPlayer_PlayerId(goalId,playerID).orElseThrow(()->new ResourceNotFoundException("Goal not Found"));
+        goal.setTitle(request.getTitle());
+        goal.setDescription(request.getDescription());
+        goal.setGoalCategory(request.getGoalCategory());
+        goal.setDifficulty(request.getDifficulty());
+        goal.setTargetDate(request.getTargetDate());
+        Goal updatedGoal = goalRepository.save(goal);
+        return mapToResponse(updatedGoal);
     }
 }
 
