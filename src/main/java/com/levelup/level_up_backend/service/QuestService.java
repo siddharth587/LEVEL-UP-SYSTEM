@@ -7,6 +7,7 @@ import com.levelup.level_up_backend.exception.ResourceNotFoundException;
 import com.levelup.level_up_backend.repository.QuestRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -16,9 +17,11 @@ import java.util.List;
 @RequiredArgsConstructor // generate constructor for all final fields
 public class QuestService {
     private final QuestRepository questRepository;
+    private final CurrentPlayerService currentPlayerService;
+    private final XpService xpService;
 
     public Quest acceptQuest(Long questId){
-        Quest quest = questRepository.findById(questId).orElseThrow(()-> new ResourceNotFoundException("Quest not found with ID:"+questId));
+        Quest quest = getOwnedQuest(questId);
         if(quest.getStatus() == QuestStatus.SUGGESTED){
             quest.setStatus(QuestStatus.ACCEPTED);
             return questRepository.save(quest);
@@ -28,7 +31,7 @@ public class QuestService {
         }
     }
     public Quest rejectQuest(Long questId){
-        Quest quest = questRepository.findById(questId).orElseThrow(()-> new ResourceNotFoundException("Quest not found with ID:"+questId));
+        Quest quest = getOwnedQuest(questId);
         if(quest.getStatus() == QuestStatus.SUGGESTED){
             quest.setStatus(QuestStatus.REJECTED);
             return questRepository.save(quest);
@@ -37,32 +40,53 @@ public class QuestService {
             throw new InvalidQuestStatusException("Quest cannot be rejected because its current status is: " + quest.getStatus());
         }
     }
+    @Transactional
     public Quest completeQuest(Long questId){
-        Quest quest = questRepository.findById(questId).orElseThrow(()-> new ResourceNotFoundException("Quest not found with ID:"+questId));
+        Quest quest = getOwnedQuest(questId);
         if(quest.getStatus() == QuestStatus.ACCEPTED){
             quest.setStatus(QuestStatus.COMPLETED);
             quest.setCompletedAt(LocalDateTime.now());
-            return questRepository.save(quest);
+            questRepository.save(quest);
+            xpService.awardXp(questId);
+            return quest;
         }
         else{
             throw new InvalidQuestStatusException("Quest could not be completed as it's current status:"+quest.getStatus());
         }
     }
-    public Quest cancelQuest(Long questId){
-        Quest quest = questRepository.findById(questId).orElseThrow(()-> new ResourceNotFoundException("Quest not found with ID:"+questId));
-        if(quest.getStatus()==QuestStatus.ACCEPTED){
+    @Transactional
+    public Quest cancelQuest(Long questId) {
+        Quest quest = getOwnedQuest(questId);
+
+        if (quest.getStatus() == QuestStatus.ACCEPTED) {
             quest.setStatus(QuestStatus.CANCELLED);
-            return questRepository.save(quest);
-        }
-        else{
-            throw new InvalidQuestStatusException("Quest could not be cancelled as it's current status:"+quest.getStatus());
+            questRepository.save(quest);
+            xpService.deductXp(questId);
+            return quest;
+        } else {
+            throw new InvalidQuestStatusException(
+                    "Quest could not be cancelled as it's current status: "
+                            + quest.getStatus());
         }
     }
-    public void markOverdueQuestsAsMissed(){
-        List<Quest> quest = questRepository.findByStatusAndDueDateBefore(QuestStatus.ACCEPTED,LocalDate.now());
-        for(int i=0;i<quest.size();i++){
-            quest.get(i).setStatus(QuestStatus.MISSED);
-            questRepository.save(quest.get(i));
+    @Transactional
+    public void markOverdueQuestsAsMissed() {
+        List<Quest> quests = questRepository.findByStatusAndDueDateBefore(
+                QuestStatus.ACCEPTED, LocalDate.now());
+
+        for (Quest quest : quests) {
+            quest.setStatus(QuestStatus.MISSED);
+            questRepository.save(quest);
+            xpService.deductXp(quest.getQuestId());
         }
+    }
+    private Quest getOwnedQuest(Long questId) {
+        Long playerId = currentPlayerService.getCurrentPlayerId();
+
+        return questRepository
+                .findByQuestIdAndGoal_Player_PlayerId(questId, playerId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Quest not found with ID: " + questId));
     }
 }
