@@ -6,9 +6,12 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 public interface QuestRepository extends JpaRepository<Quest,Long> {
     List<Quest> findByStatus(QuestStatus status);
     List<Quest> findByStatusAndDueDateBefore(QuestStatus status , LocalDate dueDate);
     List<Quest> findAllByGoal_GoalId(Long goalId);
+    Optional<Quest> findByQuestIdAndGoal_Player_PlayerId(Long questId, Long playerId);
+    List<Quest> findAllByGoal_GoalIdAndGoal_Player_PlayerId(Long goalId, Long playerId);
 }
