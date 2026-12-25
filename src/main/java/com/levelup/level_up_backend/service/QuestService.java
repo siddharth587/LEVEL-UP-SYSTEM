@@ -1,9 +1,14 @@
 package com.levelup.level_up_backend.service;
 
+import com.levelup.level_up_backend.dto.CreateQuestRequest;
+import com.levelup.level_up_backend.dto.QuestResponse;
+import com.levelup.level_up_backend.entity.Goal;
 import com.levelup.level_up_backend.entity.Quest;
+import com.levelup.level_up_backend.enums.Difficulty;
 import com.levelup.level_up_backend.enums.QuestStatus;
 import com.levelup.level_up_backend.exception.InvalidQuestStatusException;
 import com.levelup.level_up_backend.exception.ResourceNotFoundException;
+import com.levelup.level_up_backend.repository.GoalRepository;
 import com.levelup.level_up_backend.repository.QuestRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -19,6 +24,7 @@ public class QuestService {
     private final QuestRepository questRepository;
     private final CurrentPlayerService currentPlayerService;
     private final XpService xpService;
+    private final GoalRepository goalRepository;
 
     public Quest acceptQuest(Long questId){
         Quest quest = getOwnedQuest(questId);
@@ -88,5 +94,62 @@ public class QuestService {
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
                                 "Quest not found with ID: " + questId));
+    }
+    private Integer calculateXpReward(Difficulty difficulty) {
+        return switch (difficulty) {
+            case EASY -> 20;
+            case MEDIUM -> 40;
+            case HARD -> 70;
+        };
+    }
+
+    private Integer calculateXpPenalty(Difficulty difficulty) {
+        return switch (difficulty) {
+            case EASY -> 10;
+            case MEDIUM -> 20;
+            case HARD -> 35;
+        };
+    }
+    @Transactional
+    public QuestResponse createQuest(Long goalId, CreateQuestRequest request) {
+
+        Long playerId = currentPlayerService.getCurrentPlayerId();
+
+        Goal goal = goalRepository
+                .findByGoalIdAndPlayer_PlayerId(goalId, playerId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Goal not found"));
+
+        Quest quest = new Quest();
+
+        quest.setTitle(request.getTitle());
+        quest.setDescription(request.getDescription());
+        quest.setDifficulty(request.getDifficulty());
+        quest.setDueDate(request.getDueDate());
+
+        quest.setXpReward(calculateXpReward(request.getDifficulty()));
+        quest.setXpPenalty(calculateXpPenalty(request.getDifficulty()));
+
+        quest.setStatus(QuestStatus.SUGGESTED);
+        quest.setGoal(goal);
+
+        Quest savedQuest = questRepository.save(quest);
+
+        return mapToResponse(savedQuest);
+    }
+    private QuestResponse mapToResponse(Quest quest) {
+        QuestResponse response = new QuestResponse();
+
+        response.setQuestId(quest.getQuestId());
+        response.setTitle(quest.getTitle());
+        response.setDescription(quest.getDescription());
+        response.setDifficulty(quest.getDifficulty());
+        response.setXpReward(quest.getXpReward());
+        response.setXpPenalty(quest.getXpPenalty());
+        response.setStatus(quest.getStatus());
+        response.setDueDate(quest.getDueDate());
+        response.setCompletedAt(quest.getCompletedAt());
+
+        return response;
     }
 }
