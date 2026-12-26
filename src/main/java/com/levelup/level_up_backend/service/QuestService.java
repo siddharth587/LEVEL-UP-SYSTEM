@@ -185,4 +185,15 @@ public class QuestService {
         questRepository.save(quest);
         return mapToResponse(quest);
     }
+    @Transactional
+    public void deleteQuest(Long questId){
+      Quest quest = getOwnedQuest(questId);
+        if (quest.getStatus() != QuestStatus.SUGGESTED &&
+                quest.getStatus() != QuestStatus.REJECTED) {
+            throw new InvalidQuestStatusException(
+                    "Only suggested or rejected quests can be deleted"
+            );
+        }
+      questRepository.delete(quest);
+    }
 }
