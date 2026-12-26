@@ -2,6 +2,7 @@ package com.levelup.level_up_backend.service;
 
 import com.levelup.level_up_backend.dto.CreateQuestRequest;
 import com.levelup.level_up_backend.dto.QuestResponse;
+import com.levelup.level_up_backend.dto.UpdateQuestRequest;
 import com.levelup.level_up_backend.entity.Goal;
 import com.levelup.level_up_backend.entity.Quest;
 import com.levelup.level_up_backend.enums.Difficulty;
@@ -151,5 +152,37 @@ public class QuestService {
         response.setCompletedAt(quest.getCompletedAt());
 
         return response;
+    }
+    public List<QuestResponse> getQuestsByGoal(Long goalId){
+        Long playerId = currentPlayerService.getCurrentPlayerId();
+        Goal goal = goalRepository
+                .findByGoalIdAndPlayer_PlayerId(goalId, playerId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Goal not found"));
+        List<Quest> quests = questRepository.findAllByGoal_GoalIdAndGoal_Player_PlayerId(goalId,playerId);
+        return quests.stream().map(this::mapToResponse).toList();
+    }
+    public QuestResponse getQuestById(Long questId){
+        Long playerId = currentPlayerService.getCurrentPlayerId();
+        Quest quest = questRepository.findByQuestIdAndGoal_Player_PlayerId(questId,playerId).orElseThrow(()->new ResourceNotFoundException("Quest not found"));
+        return mapToResponse(quest);
+    }
+    @Transactional
+    public QuestResponse updateQuest(Long questId, UpdateQuestRequest request){
+        Long playerId = currentPlayerService.getCurrentPlayerId();
+        Quest quest = questRepository.findByQuestIdAndGoal_Player_PlayerId(questId,playerId).orElseThrow(()->new ResourceNotFoundException("Quest not found"));
+        if (quest.getStatus() != QuestStatus.SUGGESTED) {
+            throw new InvalidQuestStatusException(
+                    "Only suggested quests can be updated"
+            );
+        }
+        quest.setTitle(request.getTitle());
+        quest.setDescription(request.getDescription());
+        quest.setDifficulty(request.getDifficulty());
+        quest.setXpReward(calculateXpReward(request.getDifficulty()));
+        quest.setXpPenalty(calculateXpPenalty(request.getDifficulty()));
+        quest.setDueDate(request.getDueDate());
+        questRepository.save(quest);
+        return mapToResponse(quest);
     }
 }
