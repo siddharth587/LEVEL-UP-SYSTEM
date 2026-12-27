@@ -27,49 +27,52 @@ public class QuestService {
     private final XpService xpService;
     private final GoalRepository goalRepository;
 
-    public Quest acceptQuest(Long questId){
+    public QuestResponse acceptQuest(Long questId){
         Quest quest = getOwnedQuest(questId);
         if(quest.getStatus() == QuestStatus.SUGGESTED){
             quest.setStatus(QuestStatus.ACCEPTED);
-            return questRepository.save(quest);
+            questRepository.save(quest);
+            return mapToResponse(quest);
+
         }
         else{
             throw new InvalidQuestStatusException("Quest cannot be accepted because its current status is: " + quest.getStatus());
         }
     }
-    public Quest rejectQuest(Long questId){
+    public QuestResponse rejectQuest(Long questId){
         Quest quest = getOwnedQuest(questId);
         if(quest.getStatus() == QuestStatus.SUGGESTED){
             quest.setStatus(QuestStatus.REJECTED);
-            return questRepository.save(quest);
+            questRepository.save(quest);
+            return mapToResponse(quest);
         }
         else{
             throw new InvalidQuestStatusException("Quest cannot be rejected because its current status is: " + quest.getStatus());
         }
     }
     @Transactional
-    public Quest completeQuest(Long questId){
+    public QuestResponse completeQuest(Long questId){
         Quest quest = getOwnedQuest(questId);
         if(quest.getStatus() == QuestStatus.ACCEPTED){
             quest.setStatus(QuestStatus.COMPLETED);
             quest.setCompletedAt(LocalDateTime.now());
             questRepository.save(quest);
             xpService.awardXp(questId);
-            return quest;
+            return mapToResponse(quest);
         }
         else{
             throw new InvalidQuestStatusException("Quest could not be completed as it's current status:"+quest.getStatus());
         }
     }
     @Transactional
-    public Quest cancelQuest(Long questId) {
+    public QuestResponse cancelQuest(Long questId) {
         Quest quest = getOwnedQuest(questId);
 
         if (quest.getStatus() == QuestStatus.ACCEPTED) {
             quest.setStatus(QuestStatus.CANCELLED);
             questRepository.save(quest);
             xpService.deductXp(questId);
-            return quest;
+            return mapToResponse(quest);
         } else {
             throw new InvalidQuestStatusException(
                     "Quest could not be cancelled as it's current status: "

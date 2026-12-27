@@ -38,4 +38,29 @@ public class QuestController {
     public QuestResponse updateQuest(@PathVariable Long questId ,@Valid @RequestBody UpdateQuestRequest request){
         return questService.updateQuest(questId,request);
     }
+    @DeleteMapping("/quests/{questId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteQuest(@PathVariable Long questId){
+        questService.deleteQuest(questId);
+    }
+    @PostMapping("/quests/{questId}/accept")
+    @ResponseStatus(HttpStatus.OK)
+    public QuestResponse acceptQuest(@PathVariable Long questId){
+        return questService.acceptQuest(questId);
+    }
+    @PostMapping("/quests/{questId}/reject")
+    @ResponseStatus(HttpStatus.OK)
+    public  QuestResponse rejectQuest(@PathVariable Long questId){
+     return questService.rejectQuest(questId);
+    }
+    @PostMapping("/quests/{questId}/complete")
+    @ResponseStatus(HttpStatus.OK)
+    public  QuestResponse completeQuest(@PathVariable Long questId){
+     return questService.completeQuest(questId);
+    }
+    @PostMapping("/quests/{questId}/cancel")
+    @ResponseStatus(HttpStatus.OK)
+    public QuestResponse cancelQuest(@PathVariable Long questId){
+        return questService.cancelQuest(questId);
+    }
 }
