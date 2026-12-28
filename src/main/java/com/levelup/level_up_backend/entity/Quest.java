@@ -2,7 +2,6 @@ package com.levelup.level_up_backend.entity;
 import com.levelup.level_up_backend.enums.Difficulty;
 import com.levelup.level_up_backend.enums.QuestStatus;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -44,7 +43,6 @@ public class Quest {
     private boolean xpPenaltyApplied = false;
     @NotNull
     @Column(nullable = false)
-    @FutureOrPresent
     private LocalDate dueDate;
     private LocalDateTime completedAt;
     @ManyToOne(optional = false)
