@@ -20,4 +20,8 @@ public interface QuestRepository extends JpaRepository<Quest,Long> {
             Long playerId,
             QuestStatus status
     );
+    List<Quest> findAllByGoal_Player_PlayerIdAndStatusInOrderByDueDateDesc(
+            Long playerId,
+            List<QuestStatus> statuses
+    );
 }
