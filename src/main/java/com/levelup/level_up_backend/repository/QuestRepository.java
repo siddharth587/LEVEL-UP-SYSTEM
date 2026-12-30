@@ -14,4 +14,10 @@ public interface QuestRepository extends JpaRepository<Quest,Long> {
     List<Quest> findAllByGoal_GoalId(Long goalId);
     Optional<Quest> findByQuestIdAndGoal_Player_PlayerId(Long questId, Long playerId);
     List<Quest> findAllByGoal_GoalIdAndGoal_Player_PlayerId(Long goalId, Long playerId);
+    long countByGoal_Player_PlayerId(Long playerId);
+
+    long countByGoal_Player_PlayerIdAndStatus(
+            Long playerId,
+            QuestStatus status
+    );
 }
