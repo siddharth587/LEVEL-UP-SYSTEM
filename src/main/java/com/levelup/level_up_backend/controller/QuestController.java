@@ -1,6 +1,7 @@
 package com.levelup.level_up_backend.controller;
 
 import com.levelup.level_up_backend.dto.CreateQuestRequest;
+import com.levelup.level_up_backend.dto.QuestHistoryResponse;
 import com.levelup.level_up_backend.dto.QuestResponse;
 import com.levelup.level_up_backend.dto.UpdateQuestRequest;
 import com.levelup.level_up_backend.service.QuestService;
@@ -62,5 +63,11 @@ public class QuestController {
     @ResponseStatus(HttpStatus.OK)
     public QuestResponse cancelQuest(@PathVariable Long questId){
         return questService.cancelQuest(questId);
+    }
+
+    @GetMapping("/quests/history")
+    @ResponseStatus(HttpStatus.OK)
+    public List<QuestHistoryResponse> getQuestHistory() {
+        return questService.getQuestHistory();
     }
 }
