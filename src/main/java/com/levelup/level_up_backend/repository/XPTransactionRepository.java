@@ -10,4 +10,5 @@ import java.util.List;
 @Repository
 public interface XPTransactionRepository extends JpaRepository<XPTransaction,Long> {
     List<XPTransaction> findAllByQuest_QuestIdIn(Collection<Long> questIds);
+    List<XPTransaction> findAllByPlayer_PlayerIdOrderByCreatedAtDesc(Long playerId);
 }
