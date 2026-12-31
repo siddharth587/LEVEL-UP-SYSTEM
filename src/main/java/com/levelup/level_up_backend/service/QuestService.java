@@ -1,6 +1,7 @@
 package com.levelup.level_up_backend.service;
 
 import com.levelup.level_up_backend.dto.CreateQuestRequest;
+import com.levelup.level_up_backend.dto.QuestHistoryResponse;
 import com.levelup.level_up_backend.dto.QuestResponse;
 import com.levelup.level_up_backend.dto.UpdateQuestRequest;
 import com.levelup.level_up_backend.entity.Goal;
@@ -198,5 +199,37 @@ public class QuestService {
             );
         }
       questRepository.delete(quest);
+    }
+    @Transactional(readOnly = true)
+    public List<QuestHistoryResponse> getQuestHistory(){
+        Long playerId = currentPlayerService.getCurrentPlayerId();
+        List<Quest> quests = questRepository.findAllByGoal_Player_PlayerIdAndStatusInOrderByDueDateDesc(
+                playerId,
+                List.of(
+                        QuestStatus.COMPLETED,
+                        QuestStatus.REJECTED,
+                        QuestStatus.MISSED,
+                        QuestStatus.CANCELLED
+                )
+        );
+        return  quests.stream().map(this::mapToHistoryResponse).toList();
+
+
+
+    }
+
+    private QuestHistoryResponse mapToHistoryResponse(Quest quest) {
+        QuestHistoryResponse response = new QuestHistoryResponse();
+        response.setQuestId(quest.getQuestId());
+        response.setTitle(quest.getTitle());
+        response.setDescription(quest.getDescription());
+        response.setDifficulty(quest.getDifficulty());
+        response.setStatus(quest.getStatus());
+        response.setXpReward(quest.getXpReward());
+        response.setXpPenalty(quest.getXpPenalty());
+        response.setDueDate(quest.getDueDate());
+        response.setCompletedAt(quest.getCompletedAt());
+       response.setGoalTitle(quest.getGoal().getTitle());
+       return response;
     }
 }
