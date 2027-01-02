@@ -1,4 +1,5 @@
 package com.levelup.level_up_backend.service;
+import com.levelup.level_up_backend.dto.XPTransactionHistoryResponse;
 import com.levelup.level_up_backend.entity.XPTransaction;
 import com.levelup.level_up_backend.enums.HunterRank;
 import com.levelup.level_up_backend.entity.Player;
@@ -10,9 +11,11 @@ import com.levelup.level_up_backend.exception.ResourceNotFoundException;
 import com.levelup.level_up_backend.repository.PlayerRepository;
 import com.levelup.level_up_backend.repository.QuestRepository;
 import com.levelup.level_up_backend.repository.XPTransactionRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -20,6 +23,7 @@ public class XpService {
   private final QuestRepository questRepository;
   private final PlayerRepository playerRepository;
   private final XPTransactionRepository xpTransactionRepository;
+    private final CurrentPlayerService currentPlayerService;
   @Transactional
   public void awardXp(Long questId){
       Quest quest = questRepository.findById(questId).orElseThrow(()->new ResourceNotFoundException("Quest with this ID:"+questId+" not found"));
@@ -117,6 +121,37 @@ public class XpService {
         }
         player.setCurrentLevel(level);
         updateHunterRank(player);
+    }
+    @Transactional(readOnly = true)
+    public List<XPTransactionHistoryResponse> getXpHistory() {
+
+        Long playerId = currentPlayerService.getCurrentPlayerId();
+
+        List<XPTransaction> transactions =
+                xpTransactionRepository
+                        .findAllByPlayer_PlayerIdOrderByCreatedAtDesc(playerId);
+
+        return transactions.stream()
+                .map(this::mapToHistoryResponse)
+                .toList();
+    }
+
+    private XPTransactionHistoryResponse mapToHistoryResponse(XPTransaction transaction) {
+
+        XPTransactionHistoryResponse response = new XPTransactionHistoryResponse();
+
+        response.setTransactionId(transaction.getTransactionId());
+        response.setXpAmount(transaction.getXpAmount());
+        response.setTransactionType(transaction.getTransactionType());
+        response.setReason(transaction.getReason());
+        response.setCreatedAt(transaction.getCreatedAt());
+
+        if (transaction.getQuest() != null) {
+            response.setQuestId(transaction.getQuest().getQuestId());
+            response.setQuestTitle(transaction.getQuest().getTitle());
+        }
+
+        return response;
     }
 
 }
